@@ -1,0 +1,27 @@
+name: First CI
+on: [push,pull_request]
+jobs:
+ pipeline:
+  runs-on: ubuntu-latest
+  steps:
+   - name: code copy from repo
+     uses: actions/checkout@v4
+   - name: Setup python
+     uses: actions/setup-python@v6
+   - name: caching setup
+     uses: actions/cache@v4
+     with:
+       path: ~/.cache/pip
+       key: pip-v1
+   - name: Install dependencies
+     run: pip install -r requirements.txt
+   - name: Compile check
+     run: python -m compileall pixelpost
+   - name: Run tests
+     run: python -m pytest --junitxml=test-results.xml
+   - name: Upload report
+     if: ${{ !cancelled() }}
+     uses: actions/upload-artifact@v4
+     with:
+      name: test-results
+      path: test-results.xml
